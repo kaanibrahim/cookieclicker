@@ -1,9 +1,10 @@
 // ---------- Things to change if you want to rebalance the game ----------
 
-const COMBO_PER_CLICK = 0.07;   // how much each click fills the combo bar
-const COMBO_DRAIN = 0.28;       // how much of the bar empties every second
-const MAX_COMBO = 5;            // a full bar makes clicks worth this many cookies
-const TRIPLE_SECONDS = 8;       // how long a lucky star lasts
+const CLICKS_FOR_FULL_COMBO = 50; // it doesn't matter how fast you click
+const MAX_COMBO = 5;              // a full bar makes clicks worth this many cookies
+const PAUSE_SECONDS = 5;          // the combo only starts to empty after a pause this long
+const COMBO_DRAIN = 0.2;          // how much of the bar then empties every second
+const TRIPLE_CLICKS = 30;         // how many clicks a lucky star lasts
 
 // Each level adds something to the cookie. It keeps everything from the levels before.
 // The drawings use the cookie's own 500 x 500 space.
@@ -28,7 +29,8 @@ const $ = (id) => document.getElementById(id);
 
 let cookies = 0;
 let heat = 0;            // how full the combo bar is, from 0 to 1
-let tripleLeft = 0;      // seconds of triple cookies left
+let sinceClick = 0;      // seconds since the last click
+let tripleLeft = 0;      // clicks of triple cookies left
 let luckyLeft = 0;       // seconds until the lucky star goes away
 let nextLucky = 15;      // seconds of play until the next lucky star
 let shownLevel = -1;
@@ -39,8 +41,13 @@ const levelIndex = () => LEVELS.findLastIndex((level) => cookies >= level.at);
 const format = (number) => number.toLocaleString("en-GB");
 
 function clickCookie(x, y) {
-    heat = Math.min(1, heat + COMBO_PER_CLICK);
+    heat = Math.min(1, heat + 1 / CLICKS_FOR_FULL_COMBO);
+    sinceClick = 0;
     const amount = perClick();
+    if (tripleLeft > 0) {
+        tripleLeft--;
+        if (tripleLeft === 0 && $("message").textContent.startsWith("Triple")) setText("message", "");
+    }
     cookies += amount;
 
     const cookie = $("cookie");
@@ -60,8 +67,8 @@ function catchLucky() {
     if (document.activeElement === star) $("cookie").focus();
     star.hidden = true;
     luckyLeft = 0;
-    tripleLeft = TRIPLE_SECONDS;
-    $("message").textContent = "Triple cookies! Click as fast as you can!";
+    tripleLeft = TRIPLE_CLICKS;
+    $("message").textContent = `Triple cookies for your next ${TRIPLE_CLICKS} clicks!`;
     show();
 }
 
@@ -69,7 +76,7 @@ function showLucky() {
     $("lucky").style.left = 10 + Math.random() * 80 + "%";
     $("lucky").style.top = 10 + Math.random() * 80 + "%";
     $("lucky").hidden = false;
-    luckyLeft = 6;
+    luckyLeft = 10;
     nextLucky = 20 + Math.random() * 20;
 }
 
@@ -113,8 +120,8 @@ function show() {
     setText("counter", format(cookies));
     setText("counterWord", cookies === 1 ? "cookie" : "cookies");
 
-    setText("comboText", tripleLeft > 0 ? `Combo ×${combo()} · Triple cookies! ${Math.ceil(tripleLeft)}`
-        : combo() > 1 ? `Combo ×${combo()}` : "Click fast for a combo");
+    setText("comboText", tripleLeft > 0 ? `Combo ×${combo()} · Triple cookies: ${tripleLeft} left`
+        : combo() > 1 ? `Combo ×${combo()}` : "Keep clicking for a combo");
     $("comboBar").style.width = heat * 100 + "%";
     document.body.classList.toggle("triple", tripleLeft > 0);
 
@@ -142,11 +149,8 @@ function tick(now) {
     lastTime = now;
 
     if (heat > 0) nextLucky -= seconds; // stars only come while you're playing
-    heat = Math.max(0, heat - COMBO_DRAIN * seconds);
-    if (tripleLeft > 0) {
-        tripleLeft = Math.max(0, tripleLeft - seconds);
-        if (tripleLeft === 0 && $("message").textContent.startsWith("Triple")) setText("message", "");
-    }
+    sinceClick += seconds;
+    if (sinceClick > PAUSE_SECONDS) heat = Math.max(0, heat - COMBO_DRAIN * seconds);
     if (luckyLeft > 0) {
         luckyLeft -= seconds;
         if (luckyLeft <= 0) $("lucky").hidden = true;
