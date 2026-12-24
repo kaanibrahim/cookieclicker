@@ -4,34 +4,35 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>Cookie Clicker</title>
-    <meta name="description" content="Click the cookie, buy helpers and build a cookie empire. Your progress is saved." />
+    <meta name="description" content="Click the cookie, build a combo and dress your cookie up." />
     <link rel="icon" href="images/cookie_400.png" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Gabarito:wght@400;600;800&display=swap" />
-    <link rel="stylesheet" href="style.css?v=4" />
+    <link rel="stylesheet" href="style.css?v=5" />
 </head>
 <body>
     <header><h1>Cookie Clicker</h1></header>
     <main>
-        <section class="bake" aria-label="Your cookies">
-            <h2><span id="counter">0</span> <small id="counterWord">cookies</small></h2>
-            <p id="rates"></p>
-            <div class="cookie-area" id="cookieArea">
-                <button id="cookie" type="button" aria-label="Bake cookies">
-                    <img src="images/cookie_500.png" alt="" width="500" height="500" draggable="false" />
-                </button>
-            </div>
-            <div class="level">
-                <p><strong id="levelName"></strong> <span id="levelNext"></span></p>
-                <div class="bar"><div id="levelBar"></div></div>
-            </div>
-            <p id="message" role="status"></p>
-        </section>
-        <section class="shop" aria-labelledby="shopTitle">
-            <h2 id="shopTitle">Shop</h2>
-            <div id="shop"></div>
-        </section>
+        <h2><span id="counter">0</span> <small id="counterWord">cookies</small></h2>
+        <div class="cookie-area" id="cookieArea">
+            <button id="cookie" type="button" aria-label="Bake cookies">
+                <img src="images/cookie_500.png" alt="" width="500" height="500" draggable="false" />
+                <svg id="outfit" viewBox="0 0 500 500" fill="none" aria-hidden="true"></svg>
+            </button>
+            <button id="lucky" type="button" aria-label="Lucky star: triple cookies" hidden>
+                <svg viewBox="0 0 48 48" aria-hidden="true"><path fill="#ffd35c" stroke="#5f2f14" stroke-width="3" stroke-linejoin="round" d="M24 4l6 13 14 2-10 10 2 14-12-7-12 7 2-14L4 19l14-2z"/></svg>
+            </button>
+        </div>
+        <div class="meter">
+            <p id="comboText"></p>
+            <div class="bar"><div id="comboBar"></div></div>
+        </div>
+        <div class="meter">
+            <p id="levelText"></p>
+            <div class="bar"><div id="levelBar"></div></div>
+        </div>
+        <p id="message" role="status"></p>
     </main>
     <footer>
         <p>Copyright © <span id="currentYear"></span> <a href="https://kaanibrahim.com/">Kaan Ibrahim</a></p>
@@ -39,12 +40,12 @@
     </footer>
     <dialog id="resetDialog" aria-labelledby="resetTitle">
         <h2 id="resetTitle">Start again?</h2>
-        <p>This deletes your cookies and helpers. You can't undo it.</p>
+        <p>This deletes your cookies and your cookie's outfit. You can't undo it.</p>
         <form method="dialog">
             <button value="cancel">Keep playing</button>
             <button value="reset" class="danger">Delete and start again</button>
         </form>
     </dialog>
-    <script src="functions.js?v=4"></script>
+    <script src="functions.js?v=5"></script>
 </body>
 </html>

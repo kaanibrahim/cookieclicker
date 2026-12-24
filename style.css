@@ -17,30 +17,14 @@ button:focus-visible, a:focus-visible { outline: 4px solid #2b1204; outline-offs
 header { padding: 16px 20px 0; text-align: center; }
 h1 { font-size: 24px; font-weight: 800; }
 
-main {
-    flex: 1;
-    width: 100%;
-    max-width: 1080px;
-    margin: 0 auto;
-    padding: 12px 16px 32px;
-    display: grid;
-    grid-template-columns: minmax(0, 1fr);
-    gap: 24px;
-}
+main { flex: 1; width: 100%; max-width: 480px; margin: 0 auto; padding: 12px 16px 24px; text-align: center; }
+main h2 { font-size: clamp(40px, 12vw, 64px); line-height: 1; font-weight: 800; font-variant-numeric: tabular-nums; }
+main h2 small { display: block; margin-top: 4px; font-size: 20px; font-weight: 600; }
 
-/* The cookie */
-.bake { text-align: center; }
-.bake h2 {
-    font-size: clamp(40px, 12vw, 64px);
-    line-height: 1;
-    font-weight: 800;
-    font-variant-numeric: tabular-nums;
-}
-.bake h2 small { display: block; margin-top: 4px; font-size: 20px; font-weight: 600; }
-#rates { margin-top: 6px; }
-
-.cookie-area { position: relative; width: min(62vw, 400px); margin: 14px auto; }
+/* The cookie. The space above it is for hats. */
+.cookie-area { position: relative; width: min(72vw, 360px, 44vh); margin: 76px auto 20px; }
 #cookie {
+    position: relative;
     display: block;
     width: 100%;
     padding: 0;
@@ -53,8 +37,9 @@ main {
     -webkit-touch-callout: none;
     -webkit-tap-highlight-color: transparent;
 }
+#outfit { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
 #cookie img { display: block; width: 100%; height: auto; pointer-events: none; }
-#cookie.cookie-clicked img { animation: cookie-click 180ms ease-out; }
+#cookie.cookie-clicked { animation: cookie-click 180ms ease-out; }
 @keyframes cookie-click {
     0%, 100% { transform: scale(1); }
     40% { transform: scale(1.06); }
@@ -74,37 +59,31 @@ main {
 }
 @keyframes float-up { to { transform: translateY(-90px); opacity: 0; } }
 
-.level { max-width: 400px; margin: 0 auto; }
-.bar { height: 14px; margin-top: 6px; border-radius: 7px; background: #fff; overflow: hidden; }
-#levelBar { height: 100%; width: 0; background: #e0812b; }
-#message { min-height: 24px; margin-top: 10px; font-weight: 600; }
-
-/* The shop */
-.shop h2 { margin-bottom: 10px; font-size: 24px; font-weight: 800; }
-#shop { display: grid; gap: 8px; }
-.item {
-    display: grid;
-    grid-template-columns: 48px minmax(0, 1fr) auto;
-    align-items: center;
-    gap: 2px 12px;
-    width: 100%;
-    min-height: 72px;
-    padding: 10px 14px;
-    border: 0;
-    border-radius: 12px;
-    background: #fff;
-    text-align: left;
-    touch-action: manipulation;
+.crumb {
+    position: absolute;
+    width: 12px;
+    height: 12px;
+    border-radius: 40% 60% 50% 50%;
+    pointer-events: none;
+    animation: crumb 600ms ease-out forwards;
 }
-.item svg { width: 48px; height: 48px; }
-.item strong, .item em { display: block; }
-.item strong { font-size: 19px; line-height: 1.2; }
-.item em { font-style: normal; font-size: 15px; }
-.item .cost { padding: 5px 12px; border-radius: 8px; background: #ffd35c; font-weight: 800; white-space: nowrap; }
-.item[aria-disabled="true"] { background: #d9eef4; cursor: default; }
-.item[aria-disabled="true"] svg { opacity: .55; }
-.item[aria-disabled="true"] .cost { background: #bcdbe4; }
-.item:not([aria-disabled="true"]):active { background: #fff3cf; }
+@keyframes crumb { to { transform: translate(var(--x), var(--y)) rotate(200deg); opacity: 0; } }
+
+/* A lucky star appears now and then */
+#lucky { position: absolute; z-index: 2; width: 76px; height: 76px; margin: -38px 0 0 -38px; padding: 0; border: 0; border-radius: 50%; background: none; touch-action: manipulation; animation: wobble 700ms ease-in-out infinite alternate; }
+#lucky[hidden] { display: none; }
+#lucky svg { display: block; width: 100%; height: 100%; }
+@keyframes wobble { from { transform: rotate(-12deg); } to { transform: rotate(12deg) scale(1.1); } }
+
+body { transition: background-color 400ms; }
+body.triple { background: #ffde7a; }
+
+.meter { margin-top: 14px; font-weight: 600; }
+.bar { height: 14px; margin-top: 4px; border-radius: 7px; background: #fff; overflow: hidden; }
+.bar div { height: 100%; width: 0; }
+#comboBar { background: #d92b2b; }
+#levelBar { background: #2a66dc; }
+#message { min-height: 26px; margin-top: 14px; font-size: 19px; font-weight: 800; }
 
 footer {
     display: flex;
@@ -126,13 +105,9 @@ dialog form { display: grid; gap: 8px; }
 dialog button { padding: 12px; border: 0; border-radius: 10px; background: #ffd35c; font-weight: 600; }
 dialog .danger { background: #b3261e; color: #fff; }
 
-@media (min-width: 800px) {
-    main { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 48px; align-items: start; padding-top: 24px; }
-    .cookie-area { width: min(100%, 400px, 52vh); }
-}
-
 @media (prefers-reduced-motion: reduce) {
-    #cookie.cookie-clicked img { animation: none; }
+    #cookie.cookie-clicked, #lucky { animation: none; }
     .plus { animation-name: fade; }
+    .crumb { display: none; }
     @keyframes fade { to { opacity: 0; } }
 }
