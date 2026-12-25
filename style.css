@@ -78,10 +78,10 @@ main h2 small { display: block; margin-top: 4px; font-size: 20px; font-weight: 6
 body { transition: background-color 400ms; }
 body.triple { background: #ffde7a; }
 
+#tripleText { min-height: 24px; font-weight: 600; }
 .meter { margin-top: 14px; font-weight: 600; }
 .bar { height: 14px; margin-top: 4px; border-radius: 7px; background: #fff; overflow: hidden; }
 .bar div { height: 100%; width: 0; }
-#comboBar { background: #d92b2b; }
 #levelBar { background: #2a66dc; }
 #message { min-height: 26px; margin-top: 14px; font-size: 19px; font-weight: 800; }
 

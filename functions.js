@@ -1,10 +1,7 @@
 // ---------- Things to change if you want to rebalance the game ----------
 
-const CLICKS_FOR_FULL_COMBO = 50; // it doesn't matter how fast you click
-const MAX_COMBO = 5;              // a full bar makes clicks worth this many cookies
-const PAUSE_SECONDS = 5;          // the combo only starts to empty after a pause this long
-const COMBO_DRAIN = 0.2;          // how much of the bar then empties every second
-const TRIPLE_CLICKS = 30;         // how many clicks a lucky star lasts
+const PAUSE_SECONDS = 5;  // lucky stars stop coming after a pause this long
+const TRIPLE_CLICKS = 30; // how many clicks a lucky star lasts
 
 // Each level adds something to the cookie. It keeps everything from the levels before.
 // The drawings use the cookie's own 500 x 500 space.
@@ -28,20 +25,17 @@ const SAVE_KEY = "kaan-cookieclicker";
 const $ = (id) => document.getElementById(id);
 
 let cookies = 0;
-let heat = 0;            // how full the combo bar is, from 0 to 1
-let sinceClick = 0;      // seconds since the last click
+let sinceClick = Infinity; // seconds since the last click
 let tripleLeft = 0;      // clicks of triple cookies left
 let luckyLeft = 0;       // seconds until the lucky star goes away
 let nextLucky = 15;      // seconds of play until the next lucky star
 let shownLevel = -1;
 
-const combo = () => Math.min(MAX_COMBO, 1 + Math.floor(heat * MAX_COMBO));
-const perClick = () => combo() * (tripleLeft > 0 ? 3 : 1);
+const perClick = () => tripleLeft > 0 ? 3 : 1;
 const levelIndex = () => LEVELS.findLastIndex((level) => cookies >= level.at);
 const format = (number) => number.toLocaleString("en-GB");
 
 function clickCookie(x, y) {
-    heat = Math.min(1, heat + 1 / CLICKS_FOR_FULL_COMBO);
     sinceClick = 0;
     const amount = perClick();
     if (tripleLeft > 0) {
@@ -57,7 +51,7 @@ function clickCookie(x, y) {
     cookie.classList.add("cookie-clicked");
 
     addPiece("plus", x, y, 800).textContent = "+" + amount;
-    throwCrumbs(x, y, 3 + combo(), CRUMB_COLOURS);
+    throwCrumbs(x, y, 4, CRUMB_COLOURS);
     show();
 }
 
@@ -120,9 +114,7 @@ function show() {
     setText("counter", format(cookies));
     setText("counterWord", cookies === 1 ? "cookie" : "cookies");
 
-    setText("comboText", tripleLeft > 0 ? `Combo ×${combo()} · Triple cookies: ${tripleLeft} left`
-        : combo() > 1 ? `Combo ×${combo()}` : "Keep clicking for a combo");
-    $("comboBar").style.width = heat * 100 + "%";
+    setText("tripleText", tripleLeft > 0 ? `Triple cookies: ${tripleLeft} left` : "");
     document.body.classList.toggle("triple", tripleLeft > 0);
 
     const level = levelIndex();
@@ -148,9 +140,8 @@ function tick(now) {
     const seconds = Math.min(0.1, Math.max(0, now - lastTime) / 1000);
     lastTime = now;
 
-    if (heat > 0) nextLucky -= seconds; // stars only come while you're playing
+    if (sinceClick < PAUSE_SECONDS) nextLucky -= seconds; // stars only come while you're playing
     sinceClick += seconds;
-    if (sinceClick > PAUSE_SECONDS) heat = Math.max(0, heat - COMBO_DRAIN * seconds);
     if (luckyLeft > 0) {
         luckyLeft -= seconds;
         if (luckyLeft <= 0) $("lucky").hidden = true;
@@ -199,7 +190,8 @@ $("lucky").addEventListener("click", catchLucky);
 $("reset").addEventListener("click", () => { $("resetDialog").returnValue = ""; $("resetDialog").showModal(); });
 $("resetDialog").addEventListener("close", () => {
     if ($("resetDialog").returnValue !== "reset") return;
-    cookies = heat = tripleLeft = luckyLeft = 0;
+    cookies = tripleLeft = luckyLeft = 0;
+    sinceClick = Infinity;
     nextLucky = 15;
     $("lucky").hidden = true;
     setText("message", "");
